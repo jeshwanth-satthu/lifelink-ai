@@ -13,7 +13,6 @@ export default function ReportIncident() {
   const [title, setTitle] = useState('')
   const [phone, setPhone] = useState('')
   const [description, setDescription] = useState('')
-  const [file, setFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [imageAnalysis, setImageAnalysis] = useState<ImageAnalysisResult | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -43,7 +42,7 @@ export default function ReportIncident() {
     const selected = e.target.files?.[0]
     if (!selected) return
 
-    setFile(selected)
+    
     setImagePreview(URL.createObjectURL(selected))
     setImageAnalysis(null)
 
