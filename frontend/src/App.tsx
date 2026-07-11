@@ -2,12 +2,20 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import CitizenDashboard from './pages/CitizenDashboard'
 import Hospitals from './pages/Hospitals'
 import MapView from './pages/MapView'
 import MyReports from './pages/MyReports'
 import ReportIncident from './pages/ReportIncident'
 import Chatbot from './pages/Chatbot'
 import Responders from './pages/Responders'
+import { useAuthStore } from './store/authStore'
+
+function DashboardRouter() {
+  const { user } = useAuthStore()
+  const opsRoles = ['government', 'hospital', 'ngo', 'volunteer']
+  return opsRoles.includes(user?.role || '') ? <Dashboard /> : <CitizenDashboard />
+}
 
 function App() {
   return (
@@ -15,12 +23,12 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<DashboardRouter />} />
         <Route path="/hospitals" element={<Hospitals />} />
         <Route path="/map" element={<MapView />} />
         <Route path="/my-reports" element={<MyReports />} />
-        <Route path="/report-incident" element={<ReportIncident />} />
-        <Route path="/chatbot" element={<Chatbot />} />
+        <Route path="/report" element={<ReportIncident />} />
+        <Route path="/chat" element={<Chatbot />} />
         <Route path="/responders" element={<Responders />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>

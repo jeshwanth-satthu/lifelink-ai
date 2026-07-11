@@ -1,19 +1,31 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 
-const navItems = [
+const citizenNavItems = [
   { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
-  { to: '/report-incident', icon: 'emergency', label: 'Report Incident' },
+  { to: '/report', icon: 'emergency', label: 'Report Incident' },
   { to: '/my-reports', icon: 'history', label: 'My Reports' },
   { to: '/map', icon: 'map', label: 'Live Map' },
-  { to: '/chatbot', icon: 'smart_toy', label: 'Chatbot' },
+  { to: '/chat', icon: 'smart_toy', label: 'Chatbot' },
+]
+
+const opsNavItems = [
+  { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
+  { to: '/report', icon: 'emergency', label: 'Report Incident' },
+  { to: '/my-reports', icon: 'history', label: 'My Reports' },
+  { to: '/map', icon: 'map', label: 'Live Map' },
+  { to: '/chat', icon: 'smart_toy', label: 'Chatbot' },
   { to: '/hospitals', icon: 'local_hospital', label: 'Hospitals' },
   { to: '/responders', icon: 'support_agent', label: 'Responders' },
 ]
 
+const opsRoles = ['government', 'hospital', 'ngo', 'volunteer']
+
 export default function Sidebar() {
   const navigate = useNavigate()
-  const { logout } = useAuthStore()
+  const { logout, user } = useAuthStore()
+
+  const navItems = opsRoles.includes(user?.role || '') ? opsNavItems : citizenNavItems
 
   function handleLogout() {
     logout()
