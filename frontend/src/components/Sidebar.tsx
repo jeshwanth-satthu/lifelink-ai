@@ -9,7 +9,15 @@ const citizenNavItems = [
   { to: '/chat', icon: 'smart_toy', label: 'Chatbot' },
 ]
 
-const opsNavItems = [
+const fieldOpsNavItems = [
+  { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
+  { to: '/report', icon: 'emergency', label: 'Report Incident' },
+  { to: '/my-reports', icon: 'history', label: 'My Reports' },
+  { to: '/map', icon: 'map', label: 'Live Map' },
+  { to: '/chat', icon: 'smart_toy', label: 'Chatbot' },
+]
+
+const govNavItems = [
   { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
   { to: '/report', icon: 'emergency', label: 'Report Incident' },
   { to: '/my-reports', icon: 'history', label: 'My Reports' },
@@ -19,13 +27,17 @@ const opsNavItems = [
   { to: '/responders', icon: 'support_agent', label: 'Responders' },
 ]
 
-const opsRoles = ['government', 'hospital', 'ngo', 'volunteer']
+function getNavItems(role: string | undefined) {
+  if (role === 'government') return govNavItems
+  if (['hospital', 'ngo', 'volunteer'].includes(role || '')) return fieldOpsNavItems
+  return citizenNavItems
+}
 
 export default function Sidebar() {
   const navigate = useNavigate()
   const { logout, user } = useAuthStore()
 
-  const navItems = opsRoles.includes(user?.role || '') ? opsNavItems : citizenNavItems
+  const navItems = getNavItems(user?.role)
 
   function handleLogout() {
     logout()
