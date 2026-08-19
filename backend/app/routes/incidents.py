@@ -62,19 +62,20 @@ async def report_incident(
 
     return IncidentResponse.model_validate(new_incident)
 
-
 @router.get("/reports", response_model=list[IncidentResponse])
 async def list_reports(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(
-        select(Incident).order_by(Incident.created_at.desc())
-    )
+    query = select(Incident).order_by(Incident.created_at.desc())
+
+    # Patients only see their own reports; operational roles see everything
+    if current_user.role.value == "patient":
+        query = query.where(Incident.reported_by == current_user.id)
+
+    result = await db.execute(query)
     incidents = result.scalars().all()
     return [IncidentResponse.model_validate(i) for i in incidents]
-
-
 @router.get("/reports/{incident_id}", response_model=IncidentResponse)
 async def get_report(
     incident_id: uuid.UUID,
@@ -86,5 +87,8 @@ async def get_report(
 
     if incident is None:
         raise HTTPException(status_code=404, detail="Incident not found")
+
+    if current_user.role.value == "patient" and incident.reported_by != current_user.id:
+        raise HTTPException(status_code=403, detail="You do not have permission to view this incident.")
 
     return IncidentResponse.model_validate(incident)

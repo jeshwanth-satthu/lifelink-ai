@@ -4,18 +4,18 @@ import { register } from '../services/auth'
 import { useAuthStore } from '../store/authStore'
 
 const roles = [
-  { value: 'citizen', label: 'CITIZEN', icon: 'person' },
-  { value: 'hospital', label: 'HOSPITAL', icon: 'local_hospital' },
-  { value: 'ngo', label: 'NGO', icon: 'volunteer_activism' },
-  { value: 'volunteer', label: 'VOLUNTEER', icon: 'group' },
-  { value: 'government', label: 'GOV', icon: 'account_balance' },
+  { value: 'patient', label: 'PATIENT', icon: 'person' },
+  { value: 'doctor', label: 'DOCTOR', icon: 'stethoscope' },
+  { value: 'ambulance_driver', label: 'AMBULANCE', icon: 'directions_car' },
+  { value: 'hospital_admin', label: 'HOSPITAL ADMIN', icon: 'local_hospital' },
+  { value: 'super_admin', label: 'SUPER ADMIN', icon: 'admin_panel_settings' },
 ]
 
 export default function Register() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
 
-  const [role, setRole] = useState('citizen')
+  const [role, setRole] = useState('patient')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -39,8 +39,9 @@ export default function Register() {
       const data = await register({ name, email, password, role, phone })
       setAuth(data.access_token, data.user)
       navigate('/dashboard')
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Registration failed. Please try again.')
+    } catch (err: unknown) {
+      const errorMsg = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
+      setError(errorMsg || 'Registration failed. Please try again.')
     } finally {
       setLoading(false)
     }

@@ -6,23 +6,23 @@ import type { DashboardData } from '../types/dashboard'
 import { useAuthStore } from '../store/authStore'
 
 const roleLabels: Record<string, string> = {
-  hospital: 'Hospital Staff',
-  ngo: 'NGO Coordinator',
-  volunteer: 'Volunteer',
+  hospital_admin: 'Hospital Administrator',
+  doctor: 'Doctor',
+  ambulance_driver: 'Ambulance Driver',
 }
 
 const roleQuickLinks: Record<string, { to: string; icon: string; label: string }[]> = {
-  hospital: [
+  hospital_admin: [
     { to: '/hospitals', icon: 'local_hospital', label: 'Manage Hospital Capacity' },
     { to: '/map', icon: 'map', label: 'View Live Map' },
     { to: '/chat', icon: 'smart_toy', label: 'AI Assistant' },
   ],
-  ngo: [
+  doctor: [
     { to: '/map', icon: 'map', label: 'View Live Map' },
-    { to: '/responders', icon: 'support_agent', label: 'View Responders' },
+    { to: '/my-reports', icon: 'history', label: 'Incident Reports' },
     { to: '/chat', icon: 'smart_toy', label: 'AI Assistant' },
   ],
-  volunteer: [
+  ambulance_driver: [
     { to: '/map', icon: 'map', label: 'View Live Map' },
     { to: '/report', icon: 'emergency', label: 'Report Incident' },
     { to: '/chat', icon: 'smart_toy', label: 'AI Assistant' },

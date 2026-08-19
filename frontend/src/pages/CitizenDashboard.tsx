@@ -43,20 +43,34 @@ export default function CitizenDashboard() {
       )}
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <button
           onClick={() => navigate('/report')}
-          className="bg-error text-on-error font-label-caps text-sm py-6 rounded flex items-center justify-center gap-3 hover:bg-error-container hover:text-on-error-container hover:shadow-[0_0_12px_#ffb4ab] transition-all"
+          className="bg-error text-on-error font-label-caps text-xs py-5 rounded-xl flex items-center justify-center gap-2 hover:bg-error-container hover:text-on-error-container hover:shadow-[0_0_12px_#ffb4ab] transition-all font-bold"
         >
-          <span className="material-symbols-outlined text-2xl">warning</span>
-          REPORT AN EMERGENCY
+          <span className="material-symbols-outlined text-xl">warning</span>
+          EMERGENCY SOS
         </button>
         <button
-          onClick={() => navigate('/chat')}
-          className="bg-surface-container-high border border-outline-variant text-primary-fixed-dim font-label-caps text-sm py-6 rounded flex items-center justify-center gap-3 hover:border-primary-fixed-dim transition-all"
+          onClick={() => navigate('/digital-twin')}
+          className="bg-surface-container-high border border-outline-variant text-primary-fixed-dim font-label-caps text-xs py-5 rounded-xl flex items-center justify-center gap-2 hover:border-primary-fixed-dim transition-all"
         >
-          <span className="material-symbols-outlined text-2xl">smart_toy</span>
-          ASK THE AI ASSISTANT
+          <span className="material-symbols-outlined text-xl">fingerprint</span>
+          AI DIGITAL TWIN
+        </button>
+        <button
+          onClick={() => navigate('/first-aid')}
+          className="bg-surface-container-high border border-outline-variant text-secondary-fixed-dim font-label-caps text-xs py-5 rounded-xl flex items-center justify-center gap-2 hover:border-secondary-fixed-dim transition-all"
+        >
+          <span className="material-symbols-outlined text-xl">medical_services</span>
+          AI FIRST AID
+        </button>
+        <button
+          onClick={() => navigate('/hospitals-live')}
+          className="bg-surface-container-high border border-outline-variant text-on-surface font-label-caps text-xs py-5 rounded-xl flex items-center justify-center gap-2 hover:border-outline transition-all"
+        >
+          <span className="material-symbols-outlined text-xl">local_hospital</span>
+          SMART HOSPITALS
         </button>
       </div>
 
@@ -97,7 +111,7 @@ export default function CitizenDashboard() {
               <div>
                 <p className="font-body-base text-on-surface text-sm">{r.title}</p>
                 <p className="font-data-readout text-on-surface-variant text-xs mt-1">
-                  {new Date(r.created_at).toLocaleString()}
+                  {new Date(r.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
                 </p>
               </div>
               <span className={`px-2 py-0.5 font-label-caps rounded text-[10px] uppercase ${statusBadgeClass(r.status)}`}>

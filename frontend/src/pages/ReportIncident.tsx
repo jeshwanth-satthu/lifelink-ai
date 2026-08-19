@@ -17,17 +17,17 @@ export default function ReportIncident() {
   const [imageAnalysis, setImageAnalysis] = useState<ImageAnalysisResult | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
 
-  const [locationStatus, setLocationStatus] = useState<LocationStatus>('acquiring')
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>(() =>
+    typeof navigator !== 'undefined' && 'geolocation' in navigator ? 'acquiring' : 'denied'
+  )
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
 
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setLocationStatus('denied')
-      return
-    }
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) return
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setCoords({ lat: position.coords.latitude, lng: position.coords.longitude })
@@ -77,8 +77,9 @@ export default function ReportIncident() {
         image_url: null, // image itself isn't uploaded to storage in this flow; analysis result informs description only
       })
       navigate('/my-reports')
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to submit report. Please try again.')
+    } catch (err: unknown) {
+      const errorMsg = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
+      setError(errorMsg || 'Failed to submit report. Please try again.')
     } finally {
       setSubmitting(false)
     }

@@ -8,7 +8,7 @@ export default function TopBar() {
     return () => clearInterval(interval)
   }, [])
 
-  const utcTime = time.toUTCString().split(' ')[4]
+  const istTime = time.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })
 
   return (
     <header className="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-8 h-16 z-30 sticky top-0 hidden md:flex">
@@ -20,7 +20,7 @@ export default function TopBar() {
           <div className="w-2 h-2 rounded-full bg-primary-fixed-dim animate-breath" />
           <span className="font-label-caps uppercase text-xs tracking-wider">SYSTEMS NOMINAL</span>
         </div>
-        <div className="font-data-readout text-on-surface-variant text-sm">{utcTime} UTC</div>
+        <div className="font-data-readout text-on-surface-variant text-sm">{istTime} IST</div>
       </div>
     </header>
   )

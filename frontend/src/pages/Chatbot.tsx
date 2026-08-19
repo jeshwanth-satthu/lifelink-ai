@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Layout from '../components/Layout'
 import { sendChatMessage } from '../services/chat'
+import { scanMedicalAudio } from '../services/medical_ai'
 
 interface Message {
   role: 'user' | 'ai'
@@ -9,19 +10,22 @@ interface Message {
 }
 
 function nowLabel() {
-  return new Date().toISOString().slice(11, 19) + ' UTC'
+  return new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'
 }
 
 export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'ai',
-      text: 'Emergency protocol active. Please state the nature of your situation clearly. If someone is injured, specify the injury type.',
+      text: 'Emergency protocol active. Please state the nature of your situation clearly. You can also record voice or coughing audio for AI Respiratory Analysis.',
       time: nowLabel(),
     },
   ])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const audioChunksRef = useRef<Blob[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -51,6 +55,65 @@ export default function Chatbot() {
       ])
     } finally {
       setSending(false)
+    }
+  }
+
+  const startVoiceRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      mediaRecorderRef.current = new MediaRecorder(stream)
+      audioChunksRef.current = []
+
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data)
+        }
+      }
+
+      mediaRecorderRef.current.onstop = async () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' })
+        setMessages((prev) => [...prev, { role: 'user', text: '🎤 [Voice & Respiratory Recording Sent]', time: nowLabel() }])
+        setSending(true)
+
+        try {
+          const res = await scanMedicalAudio(audioBlob)
+          const replyText = `🎙️ AI Acoustic & Respiratory Evaluation:
+• Cough Type: ${res.cough_classification}
+• Suspected Etiology: ${res.suspected_etiology}
+• Severity: ${res.severity_assessment}
+• Wheezing: ${res.acoustic_markers.wheezing_detected ? 'Detected' : 'None'}
+• Shortness of Breath: ${res.acoustic_markers.shortness_of_breath}
+• Vocal Stress/Panic Level: ${res.vocal_emotion_stress.panic_level} (Pain Est: ${res.vocal_emotion_stress.pain_level_estimate})
+
+Recommended Actions:
+${res.recommended_actions.map((a) => `• ${a}`).join('\n')}`
+
+          setMessages((prev) => [...prev, { role: 'ai', text: replyText, time: nowLabel() }])
+        } catch {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: 'ai',
+              text: 'Could not process audio recording. Please type your symptoms.',
+              time: nowLabel(),
+            },
+          ])
+        } finally {
+          setSending(false)
+        }
+      }
+
+      mediaRecorderRef.current.start()
+      setIsRecording(true)
+    } catch {
+      alert('Microphone access denied or not available.')
+    }
+  }
+
+  const stopVoiceRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop()
+      setIsRecording(false)
     }
   }
 
@@ -92,7 +155,7 @@ export default function Chatbot() {
                       <span className="font-data-readout text-[10px] text-on-surface-variant">{m.time}</span>
                       USER
                     </div>
-                    <div className="bg-[#1C2128] border border-outline-variant rounded-l-lg rounded-br-lg p-3 text-on-surface font-body-base">
+                    <div className="bg-[#1C2128] border border-outline-variant rounded-l-lg rounded-br-lg p-3 text-on-surface font-body-base whitespace-pre-line">
                       {m.text}
                     </div>
                   </div>
@@ -120,9 +183,21 @@ export default function Chatbot() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your message…"
+              placeholder="Type your message or use voice button..."
               className="flex-1 bg-surface-container-lowest border border-outline-variant rounded px-4 py-2 text-on-surface font-body-base focus:outline-none focus:border-primary-fixed-dim focus:shadow-[inset_0_0_4px_rgba(0,220,229,0.3)] placeholder:text-on-surface-variant"
             />
+            <button
+              type="button"
+              onClick={isRecording ? stopVoiceRecording : startVoiceRecording}
+              className={`p-2 rounded flex items-center justify-center transition-all ${
+                isRecording ? 'bg-error text-white animate-pulse' : 'bg-surface-container-high border border-outline-variant text-primary-fixed-dim hover:bg-surface-bright'
+              }`}
+              title={isRecording ? 'Stop Recording' : 'Voice / Cough AI Recording'}
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                {isRecording ? 'stop_circle' : 'mic'}
+              </span>
+            </button>
             <button
               type="submit"
               disabled={sending}

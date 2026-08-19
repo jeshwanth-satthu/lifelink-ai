@@ -16,6 +16,7 @@ from app.routes import (
     map,
     chat,
     image_analysis,
+    medical_ai,
 )
 
 app = FastAPI(title="LifeLink AI")
@@ -36,6 +37,7 @@ app.include_router(dashboard.router)
 app.include_router(map.router)
 app.include_router(chat.router)
 app.include_router(image_analysis.router)
+app.include_router(medical_ai.router)
 
 
 @app.get("/")

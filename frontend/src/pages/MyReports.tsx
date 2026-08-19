@@ -84,7 +84,7 @@ export default function MyReports() {
                       </span>
                     </div>
                     <span className="font-data-readout text-on-surface-variant text-[10px]">
-                      {new Date(r.created_at).toLocaleTimeString()}
+                      {new Date(r.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })} IST
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mb-2">
@@ -119,7 +119,7 @@ export default function MyReports() {
                   )}
                 </div>
                 <div className="font-data-readout text-on-surface-variant text-sm">
-                  LOC: {selected.latitude.toFixed(4)}° N, {selected.longitude.toFixed(4)}° E · INIT: {new Date(selected.created_at).toLocaleString()}
+                  LOC: {selected.latitude.toFixed(4)}° N, {selected.longitude.toFixed(4)}° E · INIT: {new Date(selected.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
                 </div>
               </div>
             </div>

@@ -15,7 +15,7 @@ router = APIRouter(prefix="/hospitals", tags=["hospitals"])
 @router.post("", response_model=HospitalResponse, status_code=status.HTTP_201_CREATED)
 async def create_hospital(
     payload: HospitalCreate,
-    current_user: User = Depends(require_role("government")),
+    current_user: User = Depends(require_role("super_admin")),
     db: AsyncSession = Depends(get_db),
 ):
     hospital = Hospital(**payload.model_dump())
@@ -45,7 +45,7 @@ async def get_hospital(hospital_id: uuid.UUID, db: AsyncSession = Depends(get_db
 async def update_hospital(
     hospital_id: uuid.UUID,
     payload: HospitalUpdate,
-    current_user: User = Depends(require_role("government")),
+    current_user: User = Depends(require_role("super_admin")),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Hospital).where(Hospital.id == hospital_id))
@@ -65,7 +65,7 @@ async def update_hospital(
 @router.delete("/{hospital_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_hospital(
     hospital_id: uuid.UUID,
-    current_user: User = Depends(require_role("government")),
+    current_user: User = Depends(require_role("super_admin")),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Hospital).where(Hospital.id == hospital_id))

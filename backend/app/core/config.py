@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     gemini_api_key: str
     frontend_url: str = "*"
+    google_client_id: str = ""
 
     class Config:
         env_file = ".env"

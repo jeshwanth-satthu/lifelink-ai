@@ -15,7 +15,7 @@ router = APIRouter(prefix="/responders", tags=["responders"])
 @router.post("", response_model=ResponderResponse, status_code=status.HTTP_201_CREATED)
 async def create_responder(
     payload: ResponderCreate,
-    current_user: User = Depends(require_role("government")),
+    current_user: User = Depends(require_role("super_admin")),
     db: AsyncSession = Depends(get_db),
 ):
     responder = Responder(**payload.model_dump())
@@ -45,7 +45,7 @@ async def get_responder(responder_id: uuid.UUID, db: AsyncSession = Depends(get_
 async def update_responder(
     responder_id: uuid.UUID,
     payload: ResponderUpdate,
-    current_user: User = Depends(require_role("government")),
+    current_user: User = Depends(require_role("super_admin")),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Responder).where(Responder.id == responder_id))
@@ -65,7 +65,7 @@ async def update_responder(
 @router.delete("/{responder_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_responder(
     responder_id: uuid.UUID,
-    current_user: User = Depends(require_role("government")),
+    current_user: User = Depends(require_role("super_admin")),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Responder).where(Responder.id == responder_id))

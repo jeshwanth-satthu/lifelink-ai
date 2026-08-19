@@ -1,33 +1,66 @@
-import uuid
-from pydantic import BaseModel, EmailStr, Field
+from uuid import UUID
+from pydantic import BaseModel, EmailStr
 from app.models.user import UserRole
 
 
 class RegisterRequest(BaseModel):
-    name: str = Field(min_length=2, max_length=120)
+    name: str
     email: EmailStr
-    password: str = Field(min_length=6)
-    role: UserRole = UserRole.citizen
+    password: str
+    role: UserRole
     phone: str | None = None
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+    device_token: str | None = None
+
+
+class GoogleAuthRequest(BaseModel):
+    token: str
 
 
 class UserResponse(BaseModel):
-    id: uuid.UUID
+    id: UUID | str
     name: str
-    email: EmailStr
+    email: str
     role: UserRole
     phone: str | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+    device_token: str | None = None
+
+
+class LoginResponse(BaseModel):
+    access_token: str | None = None
+    token_type: str = "bearer"
+    user: UserResponse | None = None
+    mfa_required: bool = False
+    mfa_token: str | None = None
+    device_token: str | None = None
+
+
+class MFASetupResponse(BaseModel):
+    otpauth_url: str
+    secret: str
+
+
+class MFAVerifySetupRequest(BaseModel):
+    code: str
+
+
+class MFALoginRequest(BaseModel):
+    mfa_token: str
+    code: str
+    trust_device: bool = False
+
+
+class MFADisableRequest(BaseModel):
+    code: str

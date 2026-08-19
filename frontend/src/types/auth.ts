@@ -24,3 +24,19 @@ export interface AuthResponse {
   token_type: string
   user: User
 }
+
+export interface MfaRequiredResponse {
+  mfa_required: true
+  mfa_token: string
+}
+
+export type LoginResponse = AuthResponse | MfaRequiredResponse
+
+export interface MfaVerifyPayload {
+  mfa_token: string
+  code: string
+}
+
+export function isMfaRequired(res: LoginResponse): res is MfaRequiredResponse {
+  return (res as MfaRequiredResponse).mfa_required === true
+}
