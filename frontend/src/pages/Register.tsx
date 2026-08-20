@@ -176,10 +176,10 @@ export default function Register() {
                 </div>
 
                 <div className="relative input-glow transition-all duration-200 hud-border bg-surface-container-high rounded flex items-center px-4 py-1">
-                  <span className="material-symbols-outlined text-outline-variant mr-3">key</span>
+                  <span className="material-symbols-outlined text-outline-variant mr-3">lock</span>
                   <div className="flex-1">
                     <label className="font-label-caps text-[10px] text-primary-fixed-dim uppercase tracking-widest block pt-1">
-                      Access Key
+                      Password
                     </label>
                     <input
                       required

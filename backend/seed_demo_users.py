@@ -107,7 +107,8 @@ async def seed():
                     mfa_enabled=False,
                 )
                 session.add(user)
-                print(f"Created demo user: {u_data['email']} ({u_data['role'].value})")
+                role_display = getattr(u_data["role"], "value", u_data["role"])
+                print(f"Created demo user: {u_data['email']} ({role_display})")
 
         # Seed hospitals
         for h_data in DEMO_HOSPITALS:

@@ -136,7 +136,7 @@ export default function Login() {
                 <div>
                   <label className="font-label-caps text-on-surface-variant mb-2 block flex items-center gap-2 text-xs tracking-wider" htmlFor="password">
                     <span className="material-symbols-outlined text-[16px]">lock</span>
-                    ACCESS KEY
+                    PASSWORD
                   </label>
                   <input
                     id="password"
