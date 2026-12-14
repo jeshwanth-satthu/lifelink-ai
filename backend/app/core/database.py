@@ -10,7 +10,7 @@ connect_args = {} if is_sqlite else {
 
 engine = create_async_engine(
     settings.database_url,
-    echo=True,
+    echo=False,
     pool_pre_ping=True,
     connect_args=connect_args,
 )

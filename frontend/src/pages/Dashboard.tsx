@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { getDashboard } from '../services/dashboard'
 import type { DashboardData } from '../types/dashboard'
 import Layout from '../components/Layout'
@@ -19,6 +20,7 @@ function Bar({ label, value, total, color }: { label: string; value: number; tot
 }
 
 export default function Dashboard() {
+  const navigate = useNavigate()
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState('')
 
@@ -118,7 +120,14 @@ export default function Dashboard() {
           <div className="bg-surface-container border border-outline-variant flex flex-col">
             <div className="p-3 border-b border-outline-variant flex justify-between items-center">
               <h2 className="font-label-caps text-on-surface-variant uppercase text-xs">Hospital Capacity Summary</h2>
-              <span className="material-symbols-outlined text-outline text-sm">local_hospital</span>
+              <button
+                type="button"
+                onClick={() => navigate('/hospitals')}
+                className="bg-primary-fixed-dim text-on-primary-fixed font-label-caps text-[10px] px-2.5 py-1 rounded flex items-center gap-1 hover:brightness-110 transition-all cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[14px]">add</span>
+                Add / Manage Hospitals
+              </button>
             </div>
             <div>
               <div className="flex items-center justify-between p-3 border-b border-outline-variant hover:bg-surface-container-high transition-colors">

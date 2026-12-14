@@ -6,6 +6,8 @@ export interface MapIncident {
   incident_type: string | null
   severity: 'low' | 'medium' | 'high' | null
   status: string
+  assigned_hospital_id: string | null
+  assigned_responder_id: string | null
 }
 
 export interface MapHospital {

@@ -6,12 +6,16 @@ export default function RequireRole({
   allowed,
   children,
 }: {
-  allowed: string[]
+  allowed?: string[]
   children: ReactNode
 }) {
-  const { user } = useAuthStore()
+  const { user, token } = useAuthStore()
 
-  if (!user || !allowed.includes(user.role)) {
+  if (!user || !token) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (allowed && !allowed.includes(user.role)) {
     return <Navigate to="/dashboard" replace />
   }
 

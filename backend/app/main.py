@@ -21,10 +21,19 @@ from app.routes import (
 
 app = FastAPI(title="LifeLink AI")
 
+if settings.frontend_url == "*":
+    cors_origins = ["*"]
+else:
+    cors_origins = list({
+        *[o.strip() for o in settings.frontend_url.split(",") if o.strip()],
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    })
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url] if settings.frontend_url != "*" else ["*"],
-    allow_credentials=True,
+    allow_origins=cors_origins,
+    allow_credentials=settings.frontend_url != "*",
     allow_methods=["*"],
     allow_headers=["*"],
 )

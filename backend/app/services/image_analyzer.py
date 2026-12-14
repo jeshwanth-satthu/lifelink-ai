@@ -1,11 +1,11 @@
 import json
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 from app.core.config import settings
 
-genai.configure(api_key=settings.gemini_api_key)
-
-model = genai.GenerativeModel("gemini-2.5-flash")
+client = genai.Client(api_key=settings.gemini_api_key)
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 IMAGE_ANALYSIS_PROMPT = """You are an emergency response AI analyzing a disaster/incident photo.
 
@@ -23,13 +23,14 @@ Respond ONLY with a valid JSON object, no markdown, no explanation, in this exac
 
 async def analyze_image(image_bytes: bytes, mime_type: str) -> dict:
     try:
-        response = model.generate_content(
-            [
+        response = await client.aio.models.generate_content(
+            model=MODEL_NAME,
+            contents=[
                 IMAGE_ANALYSIS_PROMPT,
-                {"mime_type": mime_type, "data": image_bytes},
-            ]
+                types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
+            ],
         )
-        raw_text = response.text.strip()
+        raw_text = (response.text or "").strip()
 
         if raw_text.startswith("```"):
             raw_text = raw_text.strip("`")

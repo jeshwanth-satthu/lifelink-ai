@@ -3,6 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.core.database import get_db
+from app.core.deps import get_current_user
+from app.models.user import User
 from app.models.incident import Incident, IncidentStatus
 from app.models.hospital import Hospital
 from app.models.responder import Responder
@@ -12,7 +14,10 @@ router = APIRouter(prefix="/map", tags=["map"])
 
 
 @router.get("", response_model=MapDataResponse)
-async def get_map_data(db: AsyncSession = Depends(get_db)):
+async def get_map_data(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     # Only show active incidents on the map — resolved/closed clutter it unnecessarily
     incident_result = await db.execute(
         select(Incident).where(

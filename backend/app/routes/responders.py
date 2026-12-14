@@ -26,14 +26,25 @@ async def create_responder(
 
 
 @router.get("", response_model=list[ResponderResponse])
-async def list_responders(db: AsyncSession = Depends(get_db)):
+async def list_responders(
+    current_user: User = Depends(
+        require_role("super_admin", "hospital_admin", "doctor", "ambulance_driver")
+    ),
+    db: AsyncSession = Depends(get_db),
+):
     result = await db.execute(select(Responder).order_by(Responder.name))
     responders = result.scalars().all()
     return [ResponderResponse.model_validate(r) for r in responders]
 
 
 @router.get("/{responder_id}", response_model=ResponderResponse)
-async def get_responder(responder_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_responder(
+    responder_id: uuid.UUID,
+    current_user: User = Depends(
+        require_role("super_admin", "hospital_admin", "doctor", "ambulance_driver")
+    ),
+    db: AsyncSession = Depends(get_db),
+):
     result = await db.execute(select(Responder).where(Responder.id == responder_id))
     responder = result.scalar_one_or_none()
     if responder is None:

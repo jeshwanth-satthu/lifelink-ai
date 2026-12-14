@@ -1,9 +1,9 @@
 import json
-import google.generativeai as genai
+from google import genai
 from app.core.config import settings
 
-genai.configure(api_key=settings.gemini_api_key)
-model = genai.GenerativeModel("gemini-2.5-flash")
+client = genai.Client(api_key=settings.gemini_api_key)
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 SOAP_NOTE_PROMPT = """You are LifeLink AI's Clinical Documentation Assistant for Physicians.
 Transform the following clinical encounter notes, symptoms, and diagnostic findings into a formal, structured SOAP Note and Referral Letter.
@@ -28,8 +28,10 @@ JSON Schema:
 async def generate_soap_clinical_note(notes: str) -> dict:
     prompt = SOAP_NOTE_PROMPT.format(notes=notes)
     try:
-        response = model.generate_content(prompt)
-        raw_text = response.text.strip()
+        response = await client.aio.models.generate_content(
+            model=MODEL_NAME, contents=prompt
+        )
+        raw_text = (response.text or "").strip()
 
         if raw_text.startswith("```"):
             raw_text = raw_text.strip("`")

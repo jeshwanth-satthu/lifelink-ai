@@ -223,11 +223,13 @@ export default function Hospitals() {
 function AddHospitalModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
-  const [lat, setLat] = useState('')
-  const [lng, setLng] = useState('')
+  const [contactPhone, setContactPhone] = useState('')
+  const [lat, setLat] = useState('17.3850')
+  const [lng, setLng] = useState('78.4867')
   const [totalBeds, setTotalBeds] = useState(0)
   const [icuBeds, setIcuBeds] = useState(0)
   const [ambulances, setAmbulances] = useState(0)
+  const [doctors, setDoctors] = useState(0)
   const [error, setError] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
@@ -237,6 +239,7 @@ function AddHospitalModal({ onClose, onCreated }: { onClose: () => void; onCreat
       await createHospital({
         name,
         address,
+        contact_phone: contactPhone || undefined,
         latitude: parseFloat(lat),
         longitude: parseFloat(lng),
         total_beds: totalBeds,
@@ -245,7 +248,7 @@ function AddHospitalModal({ onClose, onCreated }: { onClose: () => void; onCreat
         available_icu_beds: icuBeds,
         total_ambulances: ambulances,
         available_ambulances: ambulances,
-        total_doctors: 0,
+        total_doctors: doctors,
       })
       onCreated()
     } catch {
@@ -255,7 +258,7 @@ function AddHospitalModal({ onClose, onCreated }: { onClose: () => void; onCreat
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/50 backdrop-blur-sm">
-      <div className="bg-surface-container w-full max-w-md h-full border-l border-primary-fixed-dim p-6 flex flex-col">
+      <div className="bg-surface-container w-full max-w-md h-full border-l border-primary-fixed-dim p-6 flex flex-col overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-headline-md text-xl font-bold text-on-surface">Add Hospital</h3>
           <button onClick={onClose} className="text-on-surface-variant hover:text-on-surface">
@@ -264,23 +267,27 @@ function AddHospitalModal({ onClose, onCreated }: { onClose: () => void; onCreat
         </div>
         {error && <div className="mb-4 text-error text-sm font-data-readout">{error}</div>}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col gap-4">
-          <input required placeholder="Name" value={name} onChange={(e) => setName(e.target.value)}
+          <input required placeholder="Hospital Name" value={name} onChange={(e) => setName(e.target.value)}
             className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-base text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
-          <input placeholder="Address" value={address} onChange={(e) => setAddress(e.target.value)}
+          <input placeholder="Address (e.g. Banjara Hills, Hyderabad)" value={address} onChange={(e) => setAddress(e.target.value)}
             className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-base text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
+          <input placeholder="Contact Phone (e.g. +914012345678)" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)}
+            className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
           <div className="grid grid-cols-2 gap-3">
-            <input required type="number" step="any" placeholder="Latitude" value={lat} onChange={(e) => setLat(e.target.value)}
+            <input required type="number" step="any" placeholder="Latitude (e.g. 17.3850)" value={lat} onChange={(e) => setLat(e.target.value)}
               className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
-            <input required type="number" step="any" placeholder="Longitude" value={lng} onChange={(e) => setLng(e.target.value)}
+            <input required type="number" step="any" placeholder="Longitude (e.g. 78.4867)" value={lng} onChange={(e) => setLng(e.target.value)}
               className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
           </div>
-          <input required type="number" placeholder="Total Beds" value={totalBeds || ''} onChange={(e) => setTotalBeds(Number(e.target.value))}
+          <input required type="number" min="0" placeholder="Total Beds" value={totalBeds || ''} onChange={(e) => setTotalBeds(Number(e.target.value))}
             className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
-          <input required type="number" placeholder="ICU Beds" value={icuBeds || ''} onChange={(e) => setIcuBeds(Number(e.target.value))}
+          <input required type="number" min="0" placeholder="ICU Beds" value={icuBeds || ''} onChange={(e) => setIcuBeds(Number(e.target.value))}
             className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
-          <input required type="number" placeholder="Ambulances" value={ambulances || ''} onChange={(e) => setAmbulances(Number(e.target.value))}
+          <input required type="number" min="0" placeholder="Ambulances" value={ambulances || ''} onChange={(e) => setAmbulances(Number(e.target.value))}
             className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
-          <button type="submit" className="mt-auto bg-primary-fixed-dim text-on-primary-fixed font-label-caps text-xs py-2 rounded hover:brightness-110 transition-all">
+          <input required type="number" min="0" placeholder="Total Doctors" value={doctors || ''} onChange={(e) => setDoctors(Number(e.target.value))}
+            className="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-data-readout text-on-surface focus:outline-none focus:border-primary-fixed-dim" />
+          <button type="submit" className="mt-auto bg-primary-fixed-dim text-on-primary-fixed font-label-caps text-xs py-3 rounded hover:brightness-110 transition-all cursor-pointer">
             CREATE HOSPITAL
           </button>
         </form>

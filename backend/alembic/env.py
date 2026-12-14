@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.core.database import Base
 
 # Import all models here so Alembic can detect them
-from app.models import user, incident, hospital, responder  # noqa
+from app.models import user, incident, hospital, responder, trusted_device  # noqa
 
 config = context.config
 if config.config_file_name is not None:

@@ -5,10 +5,6 @@ import { useAuthStore } from '../store/authStore'
 
 const roles = [
   { value: 'patient', label: 'PATIENT', icon: 'person' },
-  { value: 'doctor', label: 'DOCTOR', icon: 'stethoscope' },
-  { value: 'ambulance_driver', label: 'AMBULANCE', icon: 'directions_car' },
-  { value: 'hospital_admin', label: 'HOSPITAL ADMIN', icon: 'local_hospital' },
-  { value: 'super_admin', label: 'SUPER ADMIN', icon: 'admin_panel_settings' },
 ]
 
 export default function Register() {

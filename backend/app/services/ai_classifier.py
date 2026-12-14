@@ -1,12 +1,13 @@
 import json
-import google.generativeai as genai
+import logging
+from google import genai
 
 from app.core.config import settings
 from app.models.incident import IncidentType, SeverityLevel
 
-genai.configure(api_key=settings.gemini_api_key)
-
-model = genai.GenerativeModel("gemini-2.5-flash")
+logger = logging.getLogger(__name__)
+client = genai.Client(api_key=settings.gemini_api_key)
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 CLASSIFICATION_PROMPT = """You are an emergency dispatch AI. Analyze the incident report below and classify it.
 
@@ -27,8 +28,10 @@ async def classify_incident(title: str, description: str) -> dict:
     prompt = CLASSIFICATION_PROMPT.format(title=title, description=description)
 
     try:
-        response = model.generate_content(prompt)
-        raw_text = response.text.strip()
+        response = await client.aio.models.generate_content(
+            model=MODEL_NAME, contents=prompt
+        )
+        raw_text = (response.text or "").strip()
 
         # Gemini sometimes wraps JSON in ```json ... ``` even when told not to
         if raw_text.startswith("```"):
@@ -49,11 +52,12 @@ async def classify_incident(title: str, description: str) -> dict:
             "ai_confidence": confidence,
         }
 
-    except Exception as e:
+    except Exception:
+        logger.exception("AI classification failed")
         # Fail-safe: if Gemini errors out or returns bad JSON, don't crash the report flow
         return {
             "incident_type": IncidentType.other,
             "severity": SeverityLevel.medium,
-            "ai_summary": f"AI classification unavailable: {str(e)}",
+            "ai_summary": "AI classification temporarily unavailable.",
             "ai_confidence": 0.0,
         }

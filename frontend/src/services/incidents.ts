@@ -20,6 +20,14 @@ export async function submitReport(payload: ReportPayload): Promise<Incident> {
   return response.data
 }
 
+export async function assignIncident(
+  incidentId: string,
+  payload: { attending_doctor?: string; status?: string }
+): Promise<Incident> {
+  const response = await api.patch<Incident>(`/reports/${incidentId}/assign`, payload)
+  return response.data
+}
+
 export interface ImageAnalysisResult {
   detected_hazards: string[]
   severity_estimate: string

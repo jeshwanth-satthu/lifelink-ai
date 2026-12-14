@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
 from app.core.database import get_db
-from app.core.deps import get_current_user
+from app.core.deps import require_role
 from app.models.user import User
 from app.models.incident import Incident, IncidentStatus, SeverityLevel
 from app.models.hospital import Hospital
@@ -21,7 +21,9 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 @router.get("", response_model=DashboardResponse)
 async def get_dashboard(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(
+        require_role("super_admin", "hospital_admin", "doctor", "ambulance_driver")
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     # --- Incident status counts ---

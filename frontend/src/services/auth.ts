@@ -17,8 +17,8 @@ export async function register(payload: RegisterPayload): Promise<AuthResponse> 
   return response.data
 }
 
-export async function googleLogin(googleToken: string): Promise<AuthResponse> {
-  const response = await api.post<AuthResponse>('/auth/google', { token: googleToken })
+export async function googleLogin(googleToken: string): Promise<LoginResponse> {
+  const response = await api.post<LoginResponse>('/auth/google', { token: googleToken })
   return response.data
 }
 

@@ -52,11 +52,11 @@ export default function CitizenDashboard() {
           EMERGENCY SOS
         </button>
         <button
-          onClick={() => navigate('/digital-twin')}
+          onClick={() => navigate('/map')}
           className="bg-surface-container-high border border-outline-variant text-primary-fixed-dim font-label-caps text-xs py-5 rounded-xl flex items-center justify-center gap-2 hover:border-primary-fixed-dim transition-all"
         >
-          <span className="material-symbols-outlined text-xl">fingerprint</span>
-          AI DIGITAL TWIN
+          <span className="material-symbols-outlined text-xl">map</span>
+          LIVE MAP
         </button>
         <button
           onClick={() => navigate('/first-aid')}

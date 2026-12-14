@@ -26,14 +26,21 @@ async def create_hospital(
 
 
 @router.get("", response_model=list[HospitalResponse])
-async def list_hospitals(db: AsyncSession = Depends(get_db)):
+async def list_hospitals(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     result = await db.execute(select(Hospital).order_by(Hospital.name))
     hospitals = result.scalars().all()
     return [HospitalResponse.model_validate(h) for h in hospitals]
 
 
 @router.get("/{hospital_id}", response_model=HospitalResponse)
-async def get_hospital(hospital_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_hospital(
+    hospital_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     result = await db.execute(select(Hospital).where(Hospital.id == hospital_id))
     hospital = result.scalar_one_or_none()
     if hospital is None:

@@ -10,6 +10,9 @@ export interface Incident {
   severity: 'low' | 'medium' | 'high' | null
   status: string
   reported_by: string
+  assigned_hospital_id: string | null
+  assigned_responder_id: string | null
+  attending_doctor: string | null
   contact_phone: string | null
   ai_summary: string | null
   ai_confidence: number | null

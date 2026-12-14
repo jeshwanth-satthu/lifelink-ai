@@ -1,9 +1,9 @@
 import json
-import google.generativeai as genai
+from google import genai
 from app.core.config import settings
 
-genai.configure(api_key=settings.gemini_api_key)
-model = genai.GenerativeModel("gemini-2.5-flash")
+client = genai.Client(api_key=settings.gemini_api_key)
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 MULTI_AGENT_PROMPT = """You are LifeLink AI's Multi-Agent Medical Specialist System. You simulate a collaborative medical board comprising:
 1. Emergency Physician AI
@@ -109,8 +109,10 @@ async def run_multi_agent_consultation(symptoms: str, vitals: dict | None = None
     )
 
     try:
-        response = model.generate_content(prompt)
-        raw_text = response.text.strip()
+        response = await client.aio.models.generate_content(
+            model=MODEL_NAME, contents=prompt
+        )
+        raw_text = (response.text or "").strip()
 
         if raw_text.startswith("```"):
             raw_text = raw_text.strip("`")

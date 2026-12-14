@@ -7,7 +7,7 @@ class RegisterRequest(BaseModel):
     name: str
     email: EmailStr
     password: str
-    role: UserRole
+    role: UserRole = UserRole.patient
     phone: str | None = None
 
 

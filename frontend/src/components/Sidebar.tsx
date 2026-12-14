@@ -3,7 +3,6 @@ import { useAuthStore } from '../store/authStore'
 
 const citizenNavItems = [
   { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
-  { to: '/digital-twin', icon: 'fingerprint', label: 'AI Digital Twin' },
   { to: '/medical-consultation', icon: 'groups', label: 'AI Medical Team' },
   { to: '/medical-scanner', icon: 'center_focus_strong', label: 'AI Medical Scanner' },
   { to: '/document-reader', icon: 'description', label: 'Document AI Reader' },
@@ -17,13 +16,6 @@ const citizenNavItems = [
 
 const fieldOpsNavItems = [
   { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
-  { to: '/digital-twin', icon: 'fingerprint', label: 'AI Digital Twin' },
-  { to: '/medical-consultation', icon: 'groups', label: 'AI Medical Team' },
-  { to: '/medical-scanner', icon: 'center_focus_strong', label: 'AI Medical Scanner' },
-  { to: '/document-reader', icon: 'description', label: 'Document AI Reader' },
-  { to: '/first-aid', icon: 'medical_services', label: 'AI First Aid' },
-  { to: '/report', icon: 'emergency', label: 'Report Incident' },
-  { to: '/my-reports', icon: 'history', label: 'My Reports' },
   { to: '/map', icon: 'map', label: 'Live Map' },
   { to: '/hospitals-live', icon: 'local_hospital', label: 'Smart Hospitals' },
   { to: '/chat', icon: 'smart_toy', label: 'AI Copilot Chat' },
@@ -31,18 +23,11 @@ const fieldOpsNavItems = [
 
 const govNavItems = [
   { to: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
-  { to: '/digital-twin', icon: 'fingerprint', label: 'AI Digital Twin' },
-  { to: '/medical-consultation', icon: 'groups', label: 'AI Medical Team' },
-  { to: '/medical-scanner', icon: 'center_focus_strong', label: 'AI Medical Scanner' },
-  { to: '/document-reader', icon: 'description', label: 'Document AI Reader' },
-  { to: '/first-aid', icon: 'medical_services', label: 'AI First Aid' },
-  { to: '/report', icon: 'emergency', label: 'Report Incident' },
-  { to: '/my-reports', icon: 'history', label: 'My Reports' },
   { to: '/map', icon: 'map', label: 'Live Map' },
-  { to: '/hospitals-live', icon: 'local_hospital', label: 'Smart Hospitals' },
-  { to: '/chat', icon: 'smart_toy', label: 'AI Copilot Chat' },
   { to: '/hospitals', icon: 'admin_panel_settings', label: 'Manage Hospitals' },
   { to: '/responders', icon: 'support_agent', label: 'Responders' },
+  { to: '/hospitals-live', icon: 'local_hospital', label: 'Smart Hospitals' },
+  { to: '/chat', icon: 'smart_toy', label: 'AI Copilot Chat' },
 ]
 
 function getNavItems(role: string | undefined) {

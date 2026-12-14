@@ -1,6 +1,6 @@
 import math
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.models.hospital import Hospital
 from app.models.responder import Responder, ResponderAvailability, ResponderDepartment
@@ -99,29 +99,52 @@ async def dispatch_incident(db: AsyncSession, incident: Incident) -> dict:
     }
 
     if responder:
-        responder.availability = ResponderAvailability.dispatched
-        result["responder_id"] = str(responder.id)
-        result["responder_name"] = responder.name
-        result["responder_distance_km"] = round(
-            haversine_distance_km(
-                incident.latitude, incident.longitude,
-                responder.latitude, responder.longitude
-            ), 2
+        resp_upd = await db.execute(
+            update(Responder)
+            .where(
+                Responder.id == responder.id,
+                Responder.availability == ResponderAvailability.available,
+            )
+            .values(availability=ResponderAvailability.dispatched)
         )
+        if resp_upd.rowcount == 1:
+            incident.assigned_responder_id = responder.id
+            result["responder_id"] = str(responder.id)
+            result["responder_name"] = responder.name
+            result["responder_distance_km"] = round(
+                haversine_distance_km(
+                    incident.latitude, incident.longitude,
+                    responder.latitude, responder.longitude
+                ), 2
+            )
 
     if hospital:
-        result["hospital_id"] = str(hospital.id)
-        result["hospital_name"] = hospital.name
-        result["hospital_distance_km"] = round(
-            haversine_distance_km(
-                incident.latitude, incident.longitude,
-                hospital.latitude, hospital.longitude
-            ), 2
-        )
+        booked = False
         if incident.severity == SeverityLevel.high and hospital.available_icu_beds > 0:
-            hospital.available_icu_beds -= 1
+            hosp_upd = await db.execute(
+                update(Hospital)
+                .where(Hospital.id == hospital.id, Hospital.available_icu_beds > 0)
+                .values(available_icu_beds=Hospital.available_icu_beds - 1)
+            )
+            booked = hosp_upd.rowcount == 1
         elif hospital.available_beds > 0:
-            hospital.available_beds -= 1
+            hosp_upd = await db.execute(
+                update(Hospital)
+                .where(Hospital.id == hospital.id, Hospital.available_beds > 0)
+                .values(available_beds=Hospital.available_beds - 1)
+            )
+            booked = hosp_upd.rowcount == 1
+
+        if booked:
+            incident.assigned_hospital_id = hospital.id
+            result["hospital_id"] = str(hospital.id)
+            result["hospital_name"] = hospital.name
+            result["hospital_distance_km"] = round(
+                haversine_distance_km(
+                    incident.latitude, incident.longitude,
+                    hospital.latitude, hospital.longitude
+                ), 2
+            )
 
     await db.commit()
     return result

@@ -52,13 +52,3 @@ def decode_access_token(token: str) -> dict | None:
         return payload
     except JWTError:
         return None
-    import secrets
-import hashlib
-
-
-def generate_device_token() -> str:
-    return secrets.token_urlsafe(32)
-
-
-def hash_device_token(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()

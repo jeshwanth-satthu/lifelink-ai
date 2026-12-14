@@ -1,9 +1,10 @@
 import json
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from app.core.config import settings
 
-genai.configure(api_key=settings.gemini_api_key)
-model = genai.GenerativeModel("gemini-2.5-flash")
+client = genai.Client(api_key=settings.gemini_api_key)
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 AUDIO_ANALYSIS_PROMPT = """You are LifeLink AI's Acoustic Respiratory & Vocal Stress AI.
 Listen to the attached audio recording (coughing, breathing, or patient speech in emergency).
@@ -35,11 +36,14 @@ JSON Schema:
 
 async def analyze_medical_audio(audio_bytes: bytes, mime_type: str) -> dict:
     try:
-        response = model.generate_content([
-            AUDIO_ANALYSIS_PROMPT,
-            {"mime_type": mime_type, "data": audio_bytes}
-        ])
-        raw_text = response.text.strip()
+        response = await client.aio.models.generate_content(
+            model=MODEL_NAME,
+            contents=[
+                AUDIO_ANALYSIS_PROMPT,
+                types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
+            ],
+        )
+        raw_text = (response.text or "").strip()
 
         if raw_text.startswith("```"):
             raw_text = raw_text.strip("`")

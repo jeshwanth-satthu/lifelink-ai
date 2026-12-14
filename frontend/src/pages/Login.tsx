@@ -7,6 +7,12 @@ import { isMfaRequired } from '../types/auth'
 
 type Step = 'credentials' | 'mfa'
 
+const DEMO_ACCOUNTS = [
+  { label: 'Patient', email: 'patient@lifelink.ai' },
+  { label: 'Hospital Admin', email: 'hospital@lifelink.ai' },
+  { label: 'Super Admin', email: 'admin@lifelink.ai' },
+]
+
 export default function Login() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
@@ -77,8 +83,13 @@ export default function Login() {
     }
     try {
       const data = await googleLogin(credentialResponse.credential)
-      setAuth(data.access_token, data.user)
-      navigate('/dashboard')
+      if (isMfaRequired(data)) {
+        setMfaToken(data.mfa_token)
+        setStep('mfa')
+      } else {
+        setAuth(data.access_token, data.user)
+        navigate('/dashboard')
+      }
     } catch (err: unknown) {
       const errorMsg = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
       setError(errorMsg || 'Google sign-in failed.')
@@ -176,7 +187,35 @@ export default function Login() {
                 />
               </div>
 
-              <div className="mt-8 pt-6 border-t border-outline-variant text-center">
+              <div className="mt-6 pt-5 border-t border-outline-variant">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-label-caps text-[10px] text-on-surface-variant tracking-wider">
+                    DEMO ACCOUNTS (PASS: password123)
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {DEMO_ACCOUNTS.map((acc) => (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      onClick={() => {
+                        setEmail(acc.email)
+                        setPassword('password123')
+                        setError('')
+                      }}
+                      className={`px-2 py-1 rounded text-[10px] font-data-readout border transition-colors cursor-pointer ${
+                        email === acc.email
+                          ? 'bg-primary-fixed-dim/20 border-primary-fixed-dim text-primary-fixed-dim'
+                          : 'bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-primary-fixed-dim/60 hover:text-on-surface'
+                      }`}
+                    >
+                      {acc.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-outline-variant text-center">
                 <Link
                   to="/register"
                   className="font-data-readout text-on-surface-variant hover:text-primary-fixed-dim transition-colors text-xs uppercase tracking-wider"

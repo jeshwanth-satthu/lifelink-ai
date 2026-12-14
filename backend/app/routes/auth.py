@@ -1,3 +1,4 @@
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 import pyotp
@@ -49,7 +50,7 @@ async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db))
         name=payload.name,
         email=payload.email,
         hashed_password=hash_password(payload.password),
-        role=payload.role,
+        role=UserRole.patient,
         phone=payload.phone,
     )
 
@@ -96,12 +97,21 @@ async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)):
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account is deactivated")
 
+    if user.mfa_enabled:
+        is_trusted = (
+            bool(payload.device_token)
+            and await _check_trusted_device(db, user.id, payload.device_token or "")
+        )
+        if not is_trusted:
+            mfa_token = create_mfa_token(str(user.id))
+            return LoginResponse(mfa_required=True, mfa_token=mfa_token)
+
     token = create_access_token({"sub": str(user.id), "role": user.role.value})
     user_resp = UserResponse.model_validate(user)
     return LoginResponse(access_token=token, user=user_resp)
 
 
-@router.post("/google", response_model=TokenResponse)
+@router.post("/google", response_model=LoginResponse)
 async def google_login(payload: GoogleAuthRequest, db: AsyncSession = Depends(get_db)):
     try:
         google_data = verify_google_token(payload.token)
@@ -115,16 +125,23 @@ async def google_login(payload: GoogleAuthRequest, db: AsyncSession = Depends(ge
         user = User(
             name=google_data["name"],
             email=google_data["email"],
-            hashed_password=hash_password(google_data["google_id"]),
+            hashed_password=hash_password(secrets.token_urlsafe(32)),
             role=UserRole.patient,
         )
         db.add(user)
         await db.commit()
         await db.refresh(user)
 
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account is deactivated")
+
+    if user.mfa_enabled:
+        mfa_token = create_mfa_token(str(user.id))
+        return LoginResponse(mfa_required=True, mfa_token=mfa_token)
+
     token = create_access_token({"sub": str(user.id), "role": user.role.value})
     user_resp = UserResponse.model_validate(user)
-    return TokenResponse(access_token=token, user=user_resp)
+    return LoginResponse(access_token=token, user=user_resp)
 
 
 @router.post("/mfa/setup", response_model=MFASetupResponse)

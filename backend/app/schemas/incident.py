@@ -14,6 +14,11 @@ class IncidentCreate(BaseModel):
     image_url: str | None = None
 
 
+class IncidentAssignRequest(BaseModel):
+    attending_doctor: str | None = Field(default=None, max_length=120)
+    status: IncidentStatus | None = None
+
+
 class IncidentResponse(BaseModel):
     id: uuid.UUID
     title: str
@@ -26,6 +31,9 @@ class IncidentResponse(BaseModel):
     severity: SeverityLevel | None
     status: IncidentStatus
     reported_by: uuid.UUID
+    assigned_hospital_id: uuid.UUID | None = None
+    assigned_responder_id: uuid.UUID | None = None
+    attending_doctor: str | None = None
     contact_phone: str | None
     ai_summary: str | None
     ai_confidence: float | None

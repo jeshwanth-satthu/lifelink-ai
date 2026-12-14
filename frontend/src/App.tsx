@@ -10,7 +10,6 @@ import MyReports from './pages/MyReports'
 import ReportIncident from './pages/ReportIncident'
 import Chatbot from './pages/Chatbot'
 import Responders from './pages/Responders'
-import DigitalTwin from './pages/DigitalTwin'
 import FirstAid from './pages/FirstAid'
 import SmartHospitals from './pages/SmartHospitals'
 import MedicalConsultation from './pages/MedicalConsultation'
@@ -32,13 +31,12 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<DashboardRouter />} />
-        <Route path="/digital-twin" element={<DigitalTwin />} />
-        <Route path="/medical-consultation" element={<MedicalConsultation />} />
-        <Route path="/medical-scanner" element={<MedicalScanner />} />
-        <Route path="/document-reader" element={<DocumentReader />} />
-        <Route path="/first-aid" element={<FirstAid />} />
-        <Route path="/hospitals-live" element={<SmartHospitals />} />
+        <Route path="/dashboard" element={<RequireRole><DashboardRouter /></RequireRole>} />
+        <Route path="/medical-consultation" element={<RequireRole><MedicalConsultation /></RequireRole>} />
+        <Route path="/medical-scanner" element={<RequireRole><MedicalScanner /></RequireRole>} />
+        <Route path="/document-reader" element={<RequireRole><DocumentReader /></RequireRole>} />
+        <Route path="/first-aid" element={<RequireRole><FirstAid /></RequireRole>} />
+        <Route path="/hospitals-live" element={<RequireRole><SmartHospitals /></RequireRole>} />
         <Route
           path="/hospitals"
           element={
@@ -55,10 +53,10 @@ function App() {
             </RequireRole>
           }
         />
-        <Route path="/map" element={<MapView />} />
-        <Route path="/my-reports" element={<MyReports />} />
-        <Route path="/report" element={<ReportIncident />} />
-        <Route path="/chat" element={<Chatbot />} />
+        <Route path="/map" element={<RequireRole><MapView /></RequireRole>} />
+        <Route path="/my-reports" element={<RequireRole><MyReports /></RequireRole>} />
+        <Route path="/report" element={<RequireRole><ReportIncident /></RequireRole>} />
+        <Route path="/chat" element={<RequireRole><Chatbot /></RequireRole>} />
         <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

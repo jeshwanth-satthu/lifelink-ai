@@ -13,6 +13,8 @@ class MapIncident(BaseModel):
     incident_type: IncidentType | None
     severity: SeverityLevel | None
     status: IncidentStatus
+    assigned_hospital_id: uuid.UUID | None = None
+    assigned_responder_id: uuid.UUID | None = None
 
     class Config:
         from_attributes = True
